@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: smartcart-product-db
+    environment:
+      POSTGRES_DB: smartcart_product
+      POSTGRES_USER: smartcart
+      POSTGRES_PASSWORD: smartcart_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - product_data:/var/lib/postgresql
+
+volumes:
+  product_data:
