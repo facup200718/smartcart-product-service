@@ -169,4 +169,47 @@ class ProductControllerIntegrationTest {
 
         return productRepository.save(product);
     }
+
+    @Test
+    void createProduct_shouldRejectInvalidRequest() throws Exception {
+        ProductRequest request = new ProductRequest(
+                "",
+                "Invalid product",
+                new BigDecimal("0.00"),
+                "US"
+        );
+
+        mockMvc.perform(post("/api/v1/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(0, productRepository.count());
+    }
+
+    @Test
+    void checkoutDetails_shouldRejectEmptyItems() throws Exception {
+        CheckoutDetailsRequest request = new CheckoutDetailsRequest(
+                List.of()
+        );
+
+        mockMvc.perform(post("/api/v1/products/checkout-details")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void checkoutDetails_shouldRejectInvalidQuantity() throws Exception {
+        CheckoutDetailsRequest request = new CheckoutDetailsRequest(
+                List.of(new CheckoutDetailsRequest.Item(
+                        UUID.randomUUID(), 0
+                ))
+        );
+
+        mockMvc.perform(post("/api/v1/products/checkout-details")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
 }
